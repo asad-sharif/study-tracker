@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>CSS 2027 Study Tracker</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0b1220;
+    --panel: #111c2d;
+    --panel2: #172438;
+    --line: #29384d;
+    --text: #e8eef7;
+    --muted: #91a1b7;
+    --accent: #65d6a6;
+    --checked: #1e9b70;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 9px 6px 14px; background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  .app { width: 100%; max-width: 900px; margin: 0 auto; }
+  .top { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:2px 1px 8px; }
+  h1 { font-size:16px; margin:0; }
+  .subtitle { color:var(--muted); font-size:10px; margin-top:2px; }
+  .month-control { display:flex; align-items:center; gap:7px; }
+  #monthLabel { font-size:12px; font-weight:700; white-space:nowrap; }
+  button {
+    border:1px solid var(--line); background:var(--panel2); color:var(--text);
+    border-radius:7px; min-width:28px; height:28px; padding:0 7px; cursor:pointer;
+  }
+  .today-btn { font-size:10px; min-width:auto; }
+  .kpis {
+    display:grid; grid-template-columns:repeat(4,1fr); gap:5px; margin-bottom:7px;
+  }
+  .kpi {
+    min-width:0; background:var(--panel); border:1px solid var(--line);
+    border-radius:8px; padding:6px 5px; text-align:center;
+  }
+  .kpi strong { display:block; color:var(--accent); font-size:14px; line-height:1.2; }
+  .kpi span { display:block; color:var(--muted); font-size:8px; margin-top:2px; white-space:nowrap; }
+  .table-wrap {
+    overflow:auto; border:1px solid var(--line); border-radius:9px; background:var(--panel);
+    max-height:calc(100dvh - 145px); scrollbar-width:thin; scrollbar-color:#43536b transparent;
+    overscroll-behavior:contain;
+  }
+  table { border-collapse:separate; border-spacing:0; table-layout:fixed; width:100%; min-width:320px; }
+  th,td {
+    border-right:1px solid var(--line); border-bottom:1px solid var(--line);
+    text-align:center; padding:0; height:25px;
+  }
+  th:last-child,td:last-child { border-right:0; }
+  thead th {
+    position:sticky; top:0; z-index:5; height:39px; background:#1a2940;
+    color:#d8e3f1; font-size:8px; font-weight:700;
+  }
+  th.date-head {
+    left:0; z-index:8; width:39px; min-width:39px; position:sticky;
+  }
+  .analytics-row th {
+    position:sticky; top:39px; z-index:4; height:29px;
+    background:#203149; color:var(--accent); font-size:9px;
+  }
+  .analytics-row th.date-analytics {
+    left:0; z-index:7; color:var(--muted); font-size:7px;
+  }
+  tbody th.date {
+    position:sticky; left:0; z-index:2; width:39px; min-width:39px;
+    background:#142136; color:#d7e1ee; font-size:9px; font-weight:600;
+  }
+  tbody td { background:#111c2d; }
+  tbody tr.today td, tbody tr.today th.date { background:#172b3a; }
+  tbody tr.today th.date { color:var(--accent); }
+  .subject {
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:2px; line-height:1; height:38px; padding:2px 0;
+  }
+  .subject b { font-size:9px; color:#f0f5fb; }
+  .subject small { font-size:7px; color:#9aabc0; font-weight:500; }
+  .tick {
+    appearance:none; -webkit-appearance:none; width:15px; height:15px; margin:0;
+    border:1.5px solid #60718a; border-radius:4px; background:transparent;
+    vertical-align:middle; cursor:pointer; position:relative;
+  }
+  .tick:checked { background:var(--checked); border-color:var(--checked); }
+  .tick:checked::after {
+    content:""; position:absolute; left:4px; top:1px; width:4px; height:8px;
+    border:solid white; border-width:0 2px 2px 0; transform:rotate(45deg);
+  }
+  .tick:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  tfoot th, tfoot td {
+    position:sticky; bottom:0; z-index:5; height:31px;
+    background:#203149; color:var(--accent); font-size:10px; font-weight:800;
+    border-bottom:0;
+  }
+  tfoot th { left:0; z-index:7; color:#d8e3f1; font-size:8px; }
+  .legend { display:flex; justify-content:space-between; gap:8px; padding:7px 3px 0; color:var(--muted); font-size:8px; }
+  .legend strong { color:var(--accent); }
+  @media(max-width:380px) {
+    body { padding:7px 4px 12px; }
+    h1 { font-size:14px; }
+    .kpis { gap:3px; }
+    .kpi { padding:5px 2px; }
+    .kpi strong { font-size:12px; }
+    .kpi span { font-size:7px; }
+    th.date-head,tbody th.date { width:34px; min-width:34px; }
+    .tick { width:14px; height:14px; }
+    .tick:checked::after { left:3px; top:1px; width:4px; height:7px; }
+    .subject b { font-size:8px; }
+    .subject small { font-size:6px; }
+    .analytics-row th { font-size:8px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div>
+      <h1>CSS 2027 · Study Tracker</h1>
+      <div class="subtitle">Daily subject checklist · progress saves automatically</div>
+    </div>
+    <div class="month-control">
+      <button id="prev" aria-label="Previous month">‹</button>
+      <div id="monthLabel">Month</div>
+      <button id="next" aria-label="Next month">›</button>
+      <button class="today-btn" id="today">Today</button>
+    </div>
+  </header>
+
+  <section class="kpis" aria-label="Monthly accountability analytics">
+    <div class="kpi"><strong id="overallRate">0%</strong><span>MONTH COMPLETION</span></div>
+    <div class="kpi"><strong id="totalChecks">0</strong><span>STUDY SESSIONS</span></div>
+    <div class="kpi"><strong id="activeDays">0</strong><span>ACTIVE DAYS</span></div>
+    <div class="kpi"><strong id="dailyAverage">0</strong><span>AVG SUBJECTS / DAY</span></div>
+  </section>
+
+  <div class="table-wrap">
+    <table aria-label="Daily CSS study checklist">
+      <thead><tr id="headerRow"></tr></thead>
+      <tbody>
+        <tr class="analytics-row" id="analyticsRow"></tr>
+        <tbody id="bodyRows"></tbody>
+      </tbody>
+      <tfoot><tr id="totalsRow"></tr></tfoot>
+    </table>
+  </div>
+  <div class="legend">
+    <span><strong>✓</strong> = studied · top figures = monthly progress</span>
+    <span>Stored on this device</span>
+  </div>
+</div>
+
+<script>
+(() => {
+  // Compulsory papers and the selected optional papers.
+  const subjects = [
+    { short:"ESS", code:"Essay", full:"English Essay" },
+    { short:"PRE", code:"Precis", full:"English (Precis & Composition)" },
+    { short:"GSA", code:"GSA", full:"General Science & Ability" },
+    { short:"CA", code:"Current", full:"Current Affairs" },
+    { short:"PA", code:"Pakistan", full:"Pakistan Affairs" },
+    { short:"ISL", code:"Islamic", full:"Islamic Studies" },
+    { short:"IR", code:"IR", full:"International Relations" },
+    { short:"HPI", code:"History", full:"History of Pakistan & India" },
+    { short:"GS", code:"Gender", full:"Gender Studies" },
+    { short:"PUN", code:"Punjabi", full:"Punjabi" },
+    { short:"LAW", code:"Law", full:"Law" }
+  ];
+
+  // localStorage persists checkmarks across refreshes and browser restarts on this device.
+  const STORAGE_KEY = "css2027-study-tracker-v2";
+  const LEGACY_KEY = "css2027-study-tracker-v1";
+  let saved = {};
+  try {
+    saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") ||
+            JSON.parse(localStorage.getItem(LEGACY_KEY) || "{}") || {};
+  } catch (error) { saved = {}; }
+
+  const todayDate = new Date();
+  let year = todayDate.getFullYear();
+  let month = todayDate.getMonth();
+
+  const $ = id => document.getElementById(id);
+  const dateKey = day => `${year}-${String(month+1).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
+  const isChecked = (key,index) => Boolean(saved[`${key}_${index}`]);
+
+  function persist() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); }
+    catch (error) { alert("Could not save tracker data. Check your browser storage settings."); }
+  }
+
+  function render() {
+    const days = new Date(year,month+1,0).getDate();
+    $("monthLabel").textContent = new Date(year,month,1).toLocaleDateString("en",{month:"short",year:"numeric"});
+
+    $("headerRow").innerHTML = '<th class="date-head">DAY</th>' +
+      subjects.map(s => `<th title="${s.full}"><div class="subject"><b>${s.short}</b><small>${s.code}</small></div></th>`).join("");
+
+    const counts = subjects.map((_,i) => {
+      let count = 0;
+      for (let d=1; d<=days; d++) if (isChecked(dateKey(d),i)) count++;
+      return count;
+    });
+    const total = counts.reduce((a,b)=>a+b,0);
+    const active = Array.from({length:days},(_,i)=>i+1)
+      .filter(d=>subjects.some((_,i)=>isChecked(dateKey(d),i))).length;
+    const possible = days * subjects.length;
+
+    $("overallRate").textContent = `${Math.round(total/possible*100)}%`;
+    $("totalChecks").textContent = total;
+    $("activeDays").textContent = `${active}/${days}`;
+    $("dailyAverage").textContent = (total/days).toFixed(1);
+
+    // Subject-wise monthly completion, pinned directly beneath the subject headings.
+    $("analyticsRow").innerHTML = '<th class="date-analytics">RATE</th>' +
+      counts.map((count,i)=>`<th title="${subjects[i].full}: ${count} of ${days} days">${Math.round(count/days*100)}%</th>`).join("");
+
+    let rows = "";
+    for (let d=1; d<=days; d++) {
+      const key = dateKey(d);
+      const weekday = new Date(year,month,d).toLocaleDateString("en",{weekday:"short"});
+      const isToday = year===todayDate.getFullYear() && month===todayDate.getMonth() && d===todayDate.getDate();
+      rows += `<tr class="${isToday?"today":""}"><th class="date" title="${weekday}">${String(d).padStart(2,"0")}<br><span style="font-size:7px;color:#91a1b7">${weekday}</span></th>`;
+      subjects.forEach((subject,i)=>{
+        const checked = isChecked(key,i);
+        rows += `<td><input class="tick" type="checkbox" data-day="${d}" data-subject="${i}" aria-label="${subject.full}, ${key}" title="${subject.full} · ${key}" ${checked?"checked":""}></td>`;
+      });
+      rows += "</tr>";
+    }
+    $("bodyRows").innerHTML = rows;
+
+    // Fixed bottom totals show checked days for every subject in this month.
+    $("totalsRow").innerHTML = '<th title="Total completed subject-days">TOTAL</th>' +
+      counts.map((count,i)=>`<td title="${subjects[i].full}: ${count} checked days">${count}</td>`).join("");
+
+    $("bodyRows").querySelectorAll(".tick").forEach(box=>{
+      box.addEventListener("change",event=>{
+        const day = Number(event.target.dataset.day);
+        const index = Number(event.target.dataset.subject);
+        const id = `${dateKey(day)}_${index}`;
+        if (event.target.checked) saved[id] = true;
+        else delete saved[id];
+        persist();
+        render(); // Refresh monthly analytics and pinned totals immediately.
+      });
+    });
+  }
+
+  $("prev").addEventListener("click",()=>{
+    month--; if(month<0){month=11;year--;} render();
+  });
+  $("next").addEventListener("click",()=>{
+    month++; if(month>11){month=0;year++;} render();
+  });
+  $("today").addEventListener("click",()=>{
+    year=todayDate.getFullYear(); month=todayDate.getMonth(); render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
